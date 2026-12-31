@@ -29,7 +29,7 @@ jobs:
           disable-animations: true
           script: |
             ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
-            adb pull /sdcard/Android/data/com.subham.pattadoc/files/screenshot_result.png screenshot_result.png || true
+            adb exec-out run-as com.subham.pattadoc cat files/screenshot_result.png > screenshot_result.png || true
       - uses: actions/upload-artifact@v4
         with:
           name: emulator-screenshot

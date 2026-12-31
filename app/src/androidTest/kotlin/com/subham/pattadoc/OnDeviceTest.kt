@@ -52,7 +52,7 @@ class ScreenshotTest {
             val found = dev.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.textContains("Late blight")), 20_000)
             assertTrue("result not shown", found)
             Thread.sleep(500)
-            val out = java.io.File(app.getExternalFilesDir(null), "screenshot_result.png")
+            val out = java.io.File(app.filesDir, "screenshot_result.png")
             inst.uiAutomation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out.outputStream())
         }
     }
