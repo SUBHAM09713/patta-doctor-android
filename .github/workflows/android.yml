@@ -28,7 +28,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            ./gradlew --no-daemon connectedDebugAndroidTest
+            ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
             adb pull /sdcard/Android/data/com.subham.pattadoc/files/screenshot_result.png screenshot_result.png || true
       - uses: actions/upload-artifact@v4
         with:
