@@ -3,8 +3,9 @@ package com.subham.pattadoc
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.DataInputStream
 import java.io.File
-import javax.imageio.ImageIO
+import java.util.zip.GZIPInputStream
 
 /**
  * Runs the real model on four leaf photos with the app's own Kotlin preprocessing.
@@ -16,19 +17,25 @@ class ModelTest {
     private val clf = Classifier(File("src/main/assets/model.onnx").readBytes(), labels)
 
     private fun classify(name: String): Diagnosis {
-        val img = ImageIO.read(javaClass.getResource("/leaf/$name")!!)
-        val px = img.getRGB(0, 0, img.width, img.height, null, 0, img.width)
-        return clf.classify(px, img.width, img.height)
+        // Photos stored as decoded RGB (gzip) because javax.imageio is not on Android's test classpath
+        DataInputStream(GZIPInputStream(javaClass.getResourceAsStream("/leaf/$name")!!)).use { s ->
+            val w = s.readInt(); val h = s.readInt()
+            val b = ByteArray(w * h * 3).also { s.readFully(it) }
+            val px = IntArray(w * h) { i ->
+                (0xFF shl 24) or ((b[3 * i].toInt() and 0xFF) shl 16) or ((b[3 * i + 1].toInt() and 0xFF) shl 8) or (b[3 * i + 2].toInt() and 0xFF)
+            }
+            return clf.classify(px, w, h)
+        }
     }
 
     @Test fun has38Classes() = assertEquals(38, labels.size)
 
     @Test fun matchesPythonReference() {
         val expected = mapOf(
-            "apple_scab.jpg" to ("Apple___Apple_scab" to 0.975f),
-            "corn_common_rust.jpg" to ("Corn_(maize)___Common_rust_" to 0.912f),
-            "potato_healthy.jpg" to ("Potato___healthy" to 0.957f),
-            "tomato_late_blight.jpg" to ("Tomato___Late_blight" to 0.917f),
+            "apple_scab.rgb.gz" to ("Apple___Apple_scab" to 0.975f),
+            "corn_common_rust.rgb.gz" to ("Corn_(maize)___Common_rust_" to 0.912f),
+            "potato_healthy.rgb.gz" to ("Potato___healthy" to 0.957f),
+            "tomato_late_blight.rgb.gz" to ("Tomato___Late_blight" to 0.917f),
         )
         for ((file, exp) in expected) {
             val d = classify(file)
