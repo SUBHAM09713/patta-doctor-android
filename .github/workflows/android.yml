@@ -49,6 +49,18 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk patta-doctor.apk
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest patta-doctor.apk --title "Patta Doctor (latest build)" --notes "Built automatically from main after all tests passed. Install on Android 8 or newer."
+      - name: Keep the emulator screenshot on a side branch
+        if: github.ref == 'refs/heads/main' && hashFiles('screenshot_result.png') != ''
+        run: |
+          cp screenshot_result.png /tmp/s.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rfq .
+          cp /tmp/s.png screenshot_result.png
+          git add screenshot_result.png
+          git commit -qm "Emulator screenshot"
+          git push -f origin screenshots
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
