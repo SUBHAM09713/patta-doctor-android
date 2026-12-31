@@ -37,3 +37,23 @@ class OnDeviceTest {
         }
     }
 }
+
+/** Opens a photo in the real app and saves a screenshot of the result (pulled by CI into docs). */
+@RunWith(AndroidJUnit4::class)
+class ScreenshotTest {
+    @Test fun resultScreen() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val app = inst.targetContext
+        val f = java.io.File(app.cacheDir, "demo.jpg")
+        inst.context.assets.open("tomato_late_blight.jpg").use { i -> f.outputStream().use { i.copyTo(it) } }
+        val intent = android.content.Intent(app, MainActivity::class.java).putExtra("demo_path", f.absolutePath)
+        androidx.test.core.app.ActivityScenario.launch<MainActivity>(intent).use {
+            val dev = androidx.test.uiautomator.UiDevice.getInstance(inst)
+            val found = dev.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.textContains("Late blight")), 20_000)
+            assertTrue("result not shown", found)
+            Thread.sleep(500)
+            val out = java.io.File(app.getExternalFilesDir(null), "screenshot_result.png")
+            inst.uiAutomation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out.outputStream())
+        }
+    }
+}

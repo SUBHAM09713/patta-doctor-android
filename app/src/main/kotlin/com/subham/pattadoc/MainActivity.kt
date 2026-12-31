@@ -44,7 +44,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF2E7D32), secondary = Color(0xFF8D6E63))) {
-                Surface(Modifier.fillMaxSize()) { Screen(::analyse) }
+                // Debug builds only: open a given photo straight away (used by the on-device screenshot test)
+                val demo = if (BuildConfig.DEBUG) intent.getStringExtra("demo_path")?.let { Uri.fromFile(File(it)) } else null
+                Surface(Modifier.fillMaxSize()) { Screen(::analyse, demo) }
             }
         }
     }
@@ -69,7 +71,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Screen(analyse: suspend (Uri) -> Pair<Bitmap, Diagnosis>) {
+fun Screen(analyse: suspend (Uri) -> Pair<Bitmap, Diagnosis>, initial: Uri? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var result by remember { mutableStateOf<Pair<Bitmap, Diagnosis>?>(null) }
@@ -85,6 +87,8 @@ fun Screen(analyse: suspend (Uri) -> Pair<Bitmap, Diagnosis>) {
             busy = false
         }
     }
+
+    LaunchedEffect(initial) { initial?.let(::run) }
 
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) photoUri?.let(::run) }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(::run) }
