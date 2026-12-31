@@ -16,6 +16,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests (real model + Kotlin preprocessing)
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: On-device tests (Android 11 emulator)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: ./gradlew --no-daemon connectedDebugAndroidTest
       - name: Build APK
         run: ./gradlew --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
@@ -29,19 +41,7 @@ jobs:
         run: |
           cp app/build/outputs/apk/release/app-release.apk patta-doctor.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest patta-doctor.apk --title "Patta Doctor (latest build)" --notes "Built automatically from main. Install on Android 8 or newer."
-      - name: Enable KVM for the emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: On-device tests (Android 11 emulator)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          script: ./gradlew --no-daemon connectedDebugAndroidTest
+          gh release create latest patta-doctor.apk --title "Patta Doctor (latest build)" --notes "Built automatically from main after all tests passed. Install on Android 8 or newer."
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
