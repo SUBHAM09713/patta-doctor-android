@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Patta Doctor</string>
+    <string name="lang">en</string>
+    <string name="tagline">Photograph a leaf. Find out if the plant is sick. Works offline.</string>
+    <string name="take_photo">Take photo</string>
+    <string name="choose_photo">Choose photo</string>
+    <string name="photo_tip">Tip: one leaf, filling the frame, on a plain background, in daylight.</string>
+    <string name="error">Could not read that photo. Please try another one.</string>
+    <string name="not_sure">Not sure</string>
+    <string name="not_sure_body">The app is not confident about this photo. Take a closer, sharper photo of a single leaf. It only knows 14 crops (apple, blueberry, cherry, maize, grape, orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry, tomato).</string>
+    <string name="confidence">Confidence: %1$d%%</string>
+    <string name="other_guesses">Other possibilities</string>
+    <string name="advice_healthy">The leaf looks healthy. Keep checking your plants every few days.</string>
+    <string name="advice_fungal">Likely a fungal disease. Remove and destroy badly affected leaves, avoid wetting the leaves when watering, and give plants space for air to move. Ask an expert before using any spray.</string>
+    <string name="advice_bacterial">Likely a bacterial disease. Remove affected leaves, do not work with plants while they are wet, and clean your tools. Ask an expert before using any spray.</string>
+    <string name="advice_viral">Likely a virus, often spread by insects such as whiteflies or aphids. Infected plants cannot be cured: remove them to protect the rest, and control the insects. Ask an expert.</string>
+    <string name="advice_mites">Likely spider mites. Check the underside of leaves for tiny mites and webbing. Ask an expert about control.</string>
+    <string name="kisan">For advice in your language, call the Kisan Call Centre: 1800-180-1551 (free).</string>
+    <string name="disclaimer">This app was trained on clear photos of single leaves taken in a lab (PlantVillage). On photos from the field it can be wrong. Always confirm with an agriculture expert before treating crops.</string>
+</resources>
